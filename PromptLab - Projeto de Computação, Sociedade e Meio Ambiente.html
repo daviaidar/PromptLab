@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PromptLab, IA com inclusão</title>
+<style>
+:root{--bg:#0a0a1a;--t:#f1f1ff;--m:#a9a9cf;--tx:#d6d6f0;--a:#7c5cff;--b:#22d3ee;--c:#ff5ca8;--ok:#34d399;--r:22px;--g1:rgba(255,255,255,.07);--g2:rgba(255,255,255,.05);--g3:rgba(255,255,255,.12);--bd:rgba(255,255,255,.14);--ob:rgba(0,0,0,.35);--oc:#cfe;--sh:rgba(0,0,0,.35);--bo:.55;--pop:rgba(28,26,58,.96)}
+:root[data-theme=light]{--bg:#eef0ff;--t:#1b1b3a;--m:#55557a;--tx:#2c2c55;--g1:rgba(255,255,255,.55);--g2:rgba(255,255,255,.5);--g3:rgba(255,255,255,.85);--bd:rgba(255,255,255,.9);--ob:rgba(255,255,255,.7);--oc:#23234a;--sh:rgba(80,80,160,.2);--bo:.35;--pop:rgba(255,255,255,.97)}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--t);min-height:100vh;overflow-x:hidden;transition:background .4s}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:var(--bo);z-index:-1;animation:fl 18s ease-in-out infinite alternate}
+.b1{width:520px;height:520px;background:var(--a);top:-120px;left:-100px}
+.b2{width:460px;height:460px;background:var(--b);bottom:-120px;right:-80px;animation-delay:-6s}
+.b3{width:380px;height:380px;background:var(--c);top:40%;left:45%;opacity:.3;animation-delay:-12s}
+@keyframes fl{to{transform:translate(90px,60px) scale(1.2)}}
+.glass{background:var(--g1);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);border:1px solid var(--bd);border-radius:var(--r);box-shadow:0 10px 40px var(--sh),inset 0 1px 0 rgba(255,255,255,.25)}
+.app{--sw:250px;display:grid;grid-template-columns:var(--sw) 1fr;gap:20px;padding:20px;max-width:1300px;margin:auto;transition:grid-template-columns .35s cubic-bezier(.4,0,.2,1)}
+.app.col{--sw:78px}
+aside{position:sticky;top:20px;height:calc(100vh - 40px);padding:22px;display:flex;flex-direction:column;gap:8px;z-index:10;transition:padding .35s}
+.app.col aside{padding:22px 12px}
+.logo{font-size:1.5rem;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:10px;white-space:nowrap;overflow:hidden}
+.app.col .logo{justify-content:center}
+.logo i{width:38px;height:38px;flex:none;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:#fff;box-shadow:0 0 25px var(--a)}
+.tg{position:absolute;right:-14px;top:36px;width:28px;height:28px;border-radius:50%;border:0;cursor:pointer;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;box-shadow:0 4px 14px rgba(124,92,255,.5);transition:transform .35s}
+.app.col .tg{transform:rotate(180deg)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;white-space:nowrap;overflow:hidden;background:none;border:0;color:var(--m);text-align:left;padding:12px 14px;border-radius:14px;font-weight:600;font-size:.95rem;font-family:inherit;cursor:pointer;transition:.25s}
+.nav svg{flex:none}
+.app.col .nav{justify-content:center;padding:12px 0}
+.nav:hover{background:var(--g3);color:var(--t)}
+.nav.on{background:linear-gradient(135deg,rgba(124,92,255,.55),rgba(34,211,238,.3));color:#fff;box-shadow:0 0 20px rgba(124,92,255,.4)}
+.app.col .nl{display:none}
+.foot{margin-top:auto;display:flex;gap:8px;align-items:stretch}
+.app.col .foot{flex-direction:column}
+.mini{flex:1;padding:14px;font-size:.8rem;color:var(--m);white-space:nowrap;overflow:hidden;border-radius:16px}
+.app.col .mini{padding:12px 8px}
+.tbtn{width:46px;min-height:46px;flex:none;display:grid;place-items:center;border-radius:14px;color:var(--m);cursor:pointer;transition:.25s;border:1px solid var(--bd);background:var(--g1)}
+.tbtn:hover{color:var(--t);background:var(--g3)}
+.app.col .tbtn{width:100%}
+.pop{position:absolute;left:calc(100% + 14px);bottom:22px;padding:8px;display:none;flex-direction:column;gap:4px;min-width:160px;z-index:30;background:var(--pop);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 40px var(--sh)}
+.pop.on{display:flex;animation:in .25s}
+.pop small{padding:6px 12px 4px;color:var(--m);font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+.pop button{display:flex;align-items:center;gap:10px;background:none;border:0;color:var(--t);padding:10px 12px;border-radius:10px;font:inherit;font-size:.9rem;cursor:pointer}
+.pop button:hover{background:var(--g3)}
+.pop button.on{background:linear-gradient(135deg,rgba(124,92,255,.6),rgba(34,211,238,.35));color:#fff}
+.bar{height:8px;border-radius:9px;background:var(--g3);overflow:hidden;margin-top:8px}
+.bar>div{height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:9px;transition:width .6s}
+main{min-width:0}
+.view{display:none;animation:in .5s}.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}}
+.hero{padding:56px 44px;text-align:center}
+.tag{display:inline-block;padding:6px 14px;border-radius:99px;background:var(--g3);font-size:.8rem;color:var(--b);margin-bottom:18px;font-weight:600}
+h1{font-size:clamp(2.3rem,5vw,4rem);line-height:1.05;letter-spacing:-1.5px}
+.grad{background:linear-gradient(120deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--m);max-width:620px;margin:18px auto 28px;line-height:1.6;font-size:1.05rem}
+.btn{border:0;cursor:pointer;font-weight:700;font-size:.95rem;font-family:inherit;padding:14px 26px;border-radius:14px;color:#fff;background:linear-gradient(135deg,var(--a),#5b8cff);box-shadow:0 8px 28px rgba(124,92,255,.5);transition:.25s;margin:3px}
+.btn:hover{transform:translateY(-3px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.g{background:var(--g3);color:var(--t);box-shadow:none;border:1px solid var(--bd)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin-top:20px}
+.stat{padding:24px;text-align:center}.stat b{font-size:2.6rem;display:block}.stat span{color:var(--m);font-size:.85rem}
+h2{font-size:1.6rem;margin:6px 0 18px}
+.mod{padding:24px;margin-bottom:18px}
+.mod h3{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.mod small{color:var(--m)}
+.les{display:flex;align-items:center;gap:14px;padding:14px;border-radius:14px;margin-top:10px;background:var(--g2);cursor:pointer;transition:.25s;border:1px solid transparent}
+.les:hover{background:var(--g3);border-color:rgba(124,92,255,.6);transform:translateX(6px)}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--m);font-size:.8rem;flex:none}
+.les.done .dot{background:var(--ok);border-color:var(--ok);color:#052}
+.les div{flex:1}.les em{color:var(--m);font-size:.8rem;font-style:normal}
+.lesson{padding:38px;line-height:1.8}
+.lesson h2{font-size:2rem}
+.lesson h4{margin:26px 0 6px;font-size:1.15rem;color:var(--b)}
+.lesson p{color:var(--tx);margin:12px 0}
+.call{padding:16px 18px;border-left:4px solid var(--b);background:rgba(34,211,238,.1);border-radius:12px;margin:18px 0;color:var(--tx)}
+.call.w{border-color:var(--c);background:rgba(255,92,168,.1)}
+.lesson ul,.lesson ol{margin:10px 0 10px 22px;color:var(--tx)}.lesson li{margin:5px 0}
+.opt{display:block;width:100%;text-align:left;margin-top:10px;padding:14px;border-radius:12px;background:var(--g1);border:1px solid var(--bd);color:var(--t);font:inherit;cursor:pointer;transition:.2s}
+.opt:hover{background:var(--g3)}
+.opt.ok{background:rgba(52,211,153,.3);border-color:var(--ok)}.opt.no{background:rgba(255,92,168,.3);border-color:var(--c)}
+textarea,input,select{width:100%;padding:13px;border-radius:12px;background:var(--g1);border:1px solid var(--bd);color:var(--t);font:inherit;outline:none;resize:vertical}
+select option{color:#222}
+textarea:focus,input:focus{border-color:var(--b);box-shadow:0 0 0 3px rgba(34,211,238,.2)}
+label{display:block;font-size:.8rem;color:var(--m);margin:14px 0 6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:18px}.lab>div{padding:26px}
+.out{white-space:pre-wrap;font-family:ui-monospace,monospace;font-size:.85rem;line-height:1.6;background:var(--ob);padding:18px;border-radius:14px;min-height:220px;color:var(--oc)}
+.ck{list-style:none;margin:12px 0 0!important;padding:0}
+.ck li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:.9rem;color:var(--m)}
+.ck li i{width:16px;height:16px;border-radius:50%;border:2px solid var(--m);flex:none;transition:.25s}
+.ck li.y{color:var(--ok);font-weight:600}.ck li.y i{background:var(--ok);border-color:var(--ok)}
+.pill{display:inline-block;padding:4px 12px;border-radius:99px;font-size:.78rem;font-weight:700;color:#fff}
+.ring{display:grid;place-items:center;padding:30px}
+.ring svg{width:200px;transform:rotate(-90deg)}.ring text{transform:rotate(90deg);transform-origin:center}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:18px}
+.badge{padding:20px;text-align:center;opacity:.4;filter:grayscale(1);transition:.4s}
+.badge.on{opacity:1;filter:none;box-shadow:0 0 30px rgba(124,92,255,.5)}
+.badge i{display:grid;place-items:center;margin-bottom:10px;color:var(--b)}
+.cwrap{padding:14px;margin-top:18px}
+.cwrap canvas{width:100%;height:auto;display:block;border-radius:16px}
+.toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,120px);padding:14px 24px;transition:.4s;z-index:50}
+.toast.on{transform:translate(-50%,0)}
+@media(max-width:860px){
+ .app,.app.col{grid-template-columns:1fr}
+ aside,.app.col aside{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;padding:14px}
+ .app.col .nl{display:inline}.app.col .nav{justify-content:flex-start;padding:12px 14px;width:auto}
+ .mini,.logo,.tg{display:none}
+ .foot,.app.col .foot{margin-top:0;flex-direction:row}.app.col .tbtn{width:46px}
+ .pop{left:auto;right:12px;top:calc(100% + 8px);bottom:auto}
+ .lab{grid-template-columns:1fr}.hero{padding:36px 20px}.lesson{padding:22px}}
+@media print{
+ @page{size:landscape;margin:0}
+ body{background:#fff}.blob,aside,.toast,.noprint,.view:not(#cert),#cert>h2{display:none!important}
+ .app{display:block;padding:0}.cwrap{padding:0;border:0;box-shadow:0;margin:0;background:none}.cwrap canvas{border-radius:0;width:100vw}
+}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="app" id="app">
+<aside class="glass">
+  <button class="tg" id="tg" title="Recolher ou expandir menu" aria-label="Recolher ou expandir menu"></button>
+  <div class="logo"><i data-i="star"></i><span class="nl">PromptLab</span></div>
+  <button class="nav on" data-v="home" title="Início"><span data-i="home"></span><span class="nl">Início</span></button>
+  <button class="nav" data-v="trail" title="Trilha"><span data-i="trail"></span><span class="nl">Trilha</span></button>
+  <button class="nav" data-v="lab" title="Laboratório"><span data-i="lab"></span><span class="nl">Laboratório</span></button>
+  <button class="nav" data-v="sim" title="Simulador"><span data-i="sim"></span><span class="nl">Simulador</span></button>
+  <button class="nav" data-v="prog" title="Progresso"><span data-i="prog"></span><span class="nl">Progresso</span></button>
+  <button class="nav" data-v="cert" title="Certificado"><span data-i="cert"></span><span class="nl">Certificado</span></button>
+  <div class="foot">
+    <div class="mini glass" title="Nível e experiência"><span class="nl">Nível <b id="lvl">1</b> · <span id="xp">0</span> XP</span><div class="bar"><div id="xbar"></div></div></div>
+    <button class="tbtn" id="tbtn" title="Aparência" aria-label="Aparência"><span data-i="theme"></span></button>
+  </div>
+  <div class="pop" id="pop">
+    <small>Aparência</small>
+    <button data-th="dark"><span data-i="moon"></span>Escuro</button>
+    <button data-th="light"><span data-i="sun"></span>Claro</button>
+  </div>
+</aside>
+<main>
+<section class="view on" id="home">
+  <div class="glass hero">
+    <span class="tag">Inclusão digital × Inteligência Artificial</span>
+    <h1>Domine a IA <span class="grad">sem perder<br>o pensamento crítico</span></h1>
+    <p>Um curso prático para usar IA de forma ética, consciente e que realmente te faz aprender, não só copiar respostas.</p>
+    <button class="btn" onclick="go('trail')">Começar a trilha →</button>
+    <button class="btn g" onclick="go('lab')">Abrir o laboratório</button>
+    <button class="btn g" onclick="go('sim')">Testar o simulador</button>
+  </div>
+  <div class="stats">
+    <div class="glass stat"><b class="cnt" data-n="84" data-s="%">0</b><span>dos domicílios com internet (TIC Domicílios 2023)</span></div>
+    <div class="glass stat"><b class="cnt" data-n="29.9" data-s="%">0</b><span>com habilidades digitais básicas (Anatel, 2024)</span></div>
+    <div class="glass stat"><b class="cnt" data-n="4.2" data-s="%">0</b><span>com habilidades avançadas</span></div>
+  </div>
+  <div class="glass mod" style="margin-top:18px"><h3>A ideia central</h3><p style="color:var(--m);line-height:1.7;margin-top:10px">Ter acesso não é o mesmo que saber usar. Com a IA isso fica ainda mais evidente: quem sabe perguntar, verificar e criar ganha autonomia; quem só consome fica dependente. São 4 módulos, 10 aulas, um laboratório, um simulador e um certificado de conclusão.</p></div>
+</section>
+
+<section class="view" id="trail"><h2>Sua trilha de aprendizado</h2><div id="mods"></div></section>
+<section class="view" id="lesson"></section>
+
+<section class="view" id="lab">
+  <h2>Laboratório de Prompts</h2>
+  <div class="lab">
+    <div class="glass">
+      <label>Papel</label><input id="f_papel" placeholder="Ex.: tutor de Sistemas de Informação">
+      <label>Contexto</label><textarea id="f_ctx" rows="2" placeholder="Ex.: sou iniciante, tenho 30 min por dia"></textarea>
+      <label>Tarefa</label><textarea id="f_tar" rows="2" placeholder="Ex.: explique o que é logística reversa"></textarea>
+      <label>Formato da resposta</label>
+      <select id="f_for"><option value="">Escolha</option><option>passo a passo curto</option><option>tabela comparativa</option><option>analogia + exemplo</option><option>lista de perguntas para eu responder</option></select>
+      <label>Restrições</label><input id="f_res" placeholder="Ex.: linguagem simples, sem jargão">
+      <label>Verificação</label>
+      <select id="f_ver"><option value="">Escolha</option><option>cite fontes que eu possa conferir</option><option>diga o que você não tem certeza</option><option>me faça um quiz depois para eu testar</option></select>
+    </div>
+    <div class="glass">
+      <div style="display:flex;justify-content:space-between"><b>Prompt gerado</b><b id="score">0/6</b></div>
+      <div class="bar"><div id="sbar" style="width:0"></div></div>
+      <div class="out" id="out" style="margin-top:14px"></div>
+      <p id="tip" style="color:var(--m);font-size:.85rem;margin:12px 0"></p>
+      <button class="btn" id="cp">Copiar prompt</button>
+      <p style="color:var(--m);font-size:.78rem;margin-top:14px">Nunca inclua CPF, senhas ou dados de terceiros no prompt.</p>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="sim">
+  <h2>Simulador: prompt fraco × prompt forte</h2>
+  <p style="color:var(--m);margin-bottom:16px;line-height:1.6">Escreva (ou carregue) dois pedidos para a mesma necessidade e veja o checklist de qualidade de cada um em tempo real.</p>
+  <div class="lab">
+    <div class="glass"><span class="pill" style="background:var(--c)">Fraco</span><label>Pedido vago</label><textarea id="sw" rows="6"></textarea><ul class="ck" id="cw"></ul><b id="tw" style="display:block;margin-top:10px"></b></div>
+    <div class="glass"><span class="pill" style="background:var(--ok)">Forte</span><label>Pedido bem estruturado</label><textarea id="ss" rows="6"></textarea><ul class="ck" id="cs"></ul><b id="ts" style="display:block;margin-top:10px"></b></div>
+  </div>
+  <div style="margin-top:16px"><button class="btn" id="ex">Carregar exemplo</button><button class="btn g" id="clr">Limpar</button></div>
+</section>
+
+<section class="view" id="prog">
+  <h2>Seu progresso</h2>
+  <div class="lab">
+    <div class="glass ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(150,150,200,.25)" stroke-width="10"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" stroke-dashoffset="327" style="transition:1s"/><defs><linearGradient id="g"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs><text id="pct" x="60" y="68" text-anchor="middle" fill="currentColor" font-size="24" font-weight="800">0%</text></svg><p id="cnt" style="color:var(--m)"></p></div>
+    <div class="glass mod"><h3>Resumo</h3><p id="sum" style="color:var(--m);line-height:1.9;margin-top:12px"></p><br><button class="btn" id="exp">Exportar reflexões (.txt)</button><button class="btn g" id="rst">Reiniciar progresso</button></div>
+  </div>
+  <div class="badges" id="badges"></div>
+</section>
+
+<section class="view" id="cert">
+  <h2>Certificado de conclusão</h2>
+  <div class="glass mod noprint">
+    <p id="cmsg" style="color:var(--m);line-height:1.6"></p>
+    <label>Nome completo (como deve aparecer no certificado)</label>
+    <input id="cname" maxlength="60" placeholder="Digite seu nome completo">
+    <div style="margin-top:16px"><button class="btn" id="cdl">Baixar PNG</button><button class="btn g" id="cpr">Imprimir ou salvar em PDF</button></div>
+  </div>
+  <div class="glass cwrap"><canvas id="cv" width="1600" height="1130"></canvas></div>
+</section>
+</main></div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+const MODULES=[
+{t:"Módulo 1 · Fundamentos da inclusão",l:[
+{id:"a1",t:"Acesso não é inclusão",m:12,b:`
+<p>Durante muito tempo, falar em "inclusão digital" era falar em levar computadores e internet a quem não tinha. Hoje, 84% dos domicílios brasileiros já estão conectados, mas só cerca de 30% da população tem habilidades digitais básicas. Os números mostram um fato incômodo: <b>conectar não basta</b>.</p>
+<h4>Dois problemas diferentes</h4>
+<ul><li><b>Exclusão digital:</b> falta de acesso físico (aparelho, sinal, dinheiro para o plano de dados).</li><li><b>Analfabetismo digital:</b> falta de competências para acessar, compreender e produzir informação, mesmo com infraestrutura disponível.</li></ul>
+<p>Uma pessoa pode ter um smartphone moderno e, ainda assim, não saber emitir um documento no portal do governo, identificar um golpe por mensagem ou usar o celular para estudar. Ela está <i>conectada</i>, mas não está <i>incluída</i>.</p>
+<div class="call"><b>Conceito-chave:</b> a inclusão digital é multidimensional. Envolve acesso, motivação (por que usar?), habilidades (como usar?) e uso efetivo (para quê usar?).</div>
+<h4>Os níveis de habilidade</h4>
+<p>Pesquisas separam as habilidades em níveis. <b>Básico:</b> abrir arquivos, usar aplicativos simples. <b>Intermediário:</b> editar imagens, organizar planilhas. <b>Avançado:</b> programar e automatizar tarefas. A pirâmide é estreita no topo: pouquíssimas pessoas chegam lá, e isso afeta a renda e as oportunidades de quem fica na base.</p>
+<h4>Por que isso importa para a IA?</h4>
+<p>A inteligência artificial amplia essa diferença. Quem sabe formular boas perguntas, avaliar respostas e checar informações usa a IA como alavanca. Quem não sabe tende a aceitar tudo ou a desistir. Entender a diferença entre acesso e inclusão é o primeiro passo para usar a IA como ferramenta de autonomia, não de dependência.</p>
+<div class="call w"><b>Atenção:</b> a tecnologia tende a reproduzir desigualdades que já existem (renda, região, idade, escolaridade). Sem formação, a expansão digital pode aumentar o abismo em vez de diminuir.</div>`,q:["Qual situação indica inclusão digital plena?",["Ter um smartphone novo","Resolver um serviço público online com autonomia","Passar horas nas redes sociais"],1],r:"Pense em alguém do seu círculo: que barreira, além do acesso, ainda existe para essa pessoa?"},
+{id:"a2",t:"As três dimensões que sustentam a inclusão",m:14,b:`
+<p>Experiências brasileiras recentes em bibliotecas públicas (São Paulo, Belém e Espírito Santo) mostram um padrão: os programas que funcionam combinam <b>três frentes ao mesmo tempo</b>.</p>
+<h4>1. Capacitação técnica</h4>
+<p>É o domínio instrumental: informática básica, uso de serviços públicos online, aplicativos, segurança digital e acessibilidade. Em Belém, oficinas de NVDA (leitor de tela gratuito) deram autonomia a pessoas cegas e com baixa visão para estudar, trabalhar e acessar serviços.</p>
+<h4>2. Mediação crítica</h4>
+<p>É a capacidade de avaliar, interpretar e produzir informação de forma ética. Envolve checar notícias, entender privacidade, reconhecer golpes e usar redes com responsabilidade. A UNESCO chama isso de <b>Alfabetização Midiática e Informacional (MIL)</b>.</p>
+<h4>3. Articulação institucional</h4>
+<p>Prefeituras, fundações, ONGs e universidades que atuam juntas dão continuidade ao trabalho. No Espírito Santo, uma parceria com a ONG Recode mantém cursos permanentes desde 2019, e mais de 2.000 pessoas passaram por atividades formativas em dois anos.</p>
+<div class="call"><b>Resumo prático:</b> curso técnico sem senso crítico forma operadores. Senso crítico sem prática forma teóricos. Sem parcerias, a ação acaba em um semestre. Precisa dos três.</div>
+<h4>O que os casos revelam</h4>
+<ul><li>A capacitação técnica é a dimensão mais consolidada.</li><li>A mediação crítica ainda é incipiente e pouco estruturada.</li><li>A articulação institucional é o que garante sustentabilidade.</li></ul>
+<p>Esse diagnóstico é útil para a nossa trilha: este curso tenta equilibrar as três dimensões, porque usar IA exige técnica (prompts), crítica (verificação) e contexto (ética e leis).</p>`,q:["Por que a articulação institucional importa?",["Dá continuidade e sustentabilidade às ações","Substitui a necessidade de aprender","Serve só para divulgar"],0],r:"Qual das três dimensões você sente que está mais fraca em você hoje? Por quê?"},
+{id:"a3",t:"Políticas públicas e o papel das bibliotecas",m:12,b:`
+<p>Inclusão digital não depende só de boa vontade individual: precisa de <b>política pública</b>. No Brasil, a <b>Política Nacional de Educação Digital (PNED, Lei 14.533/2023)</b> prevê ações articuladas de inclusão e capacitação, com foco em populações vulneráveis.</p>
+<h4>Quem é vulnerável digitalmente?</h4>
+<p>Populações de baixa renda, pessoas idosas, moradores de áreas rurais e periféricas, pessoas com deficiência e jovens fora da escola. Em geral, a combinação de fatores (renda + idade + território) agrava o problema.</p>
+<h4>Por que a biblioteca pública?</h4>
+<ul><li>É um espaço <b>gratuito e democrático</b>, presente em muitos municípios.</li><li>Une infraestrutura (computadores, internet) e <b>mediação humana</b>.</li><li>Tem tradição de formar leitores e cidadãos, não só de guardar livros.</li></ul>
+<p>Estudos em bibliotecas de Belo Horizonte mostraram que oferecer internet gratuita não bastava: sem mediação e oficinas, idosos e jovens de baixa renda continuavam sem usar plenamente a tecnologia.</p>
+<h4>Um framework simples</h4>
+<ol><li><b>Nível básico:</b> internet gratuita e informática básica.</li><li><b>Nível intermediário:</b> oficinas de segurança digital, uso crítico das redes, programação inicial.</li><li><b>Nível avançado:</b> laboratórios maker, criação de aplicativos e programas estruturados de MIL.</li></ol>
+<div class="call"><b>Indicadores úteis:</b> participação, progressão entre níveis, diversidade do público, acessibilidade, competência crítica (pré/pós-teste), impacto comunitário e sustentabilidade das parcerias.</div>
+<p>Pense na IA dentro desse modelo: ela pode ser um novo <i>nível</i> da trilha, mas só funciona se os níveis anteriores existirem.</p>`,q:["Qual é a principal limitação de oferecer apenas internet gratuita?",["Falta mediação e formação para uso efetivo","A internet fica lenta","Ninguém se interessa"],0],r:"Se você pudesse criar uma oficina de IA na biblioteca da sua cidade, qual público atenderia primeiro e por quê?"}]},
+
+{t:"Módulo 2 · IA com consciência",l:[
+{id:"b1",t:"O que a IA é (e o que não é)",m:12,b:`
+<p>Chatbots como o ChatGPT, o Claude e o Gemini são <b>modelos de linguagem</b>: sistemas treinados com enormes quantidades de texto para prever, palavra por palavra, uma resposta provável. Eles não "pesquisam a verdade": produzem texto coerente a partir de padrões aprendidos.</p>
+<h4>Onde a IA ajuda muito</h4>
+<ul><li>Explicar o mesmo conceito de vários jeitos (analogias, exemplos, níveis diferentes).</li><li>Estruturar ideias, criar roteiros de estudo e esquemas.</li><li>Simular perguntas de prova e dar feedback.</li><li>Traduzir, resumir e reorganizar textos.</li></ul>
+<h4>Onde a IA falha</h4>
+<ul><li><b>Alucinações:</b> inventa fatos, datas, leis e referências que não existem, com tom confiante.</li><li><b>Viés:</b> reflete preconceitos presentes nos dados de treinamento.</li><li><b>Desatualização:</b> pode não conhecer eventos recentes.</li><li><b>Falta de contexto:</b> não sabe quem você é nem o que seu professor espera.</li></ul>
+<div class="call w"><b>Exemplo clássico:</b> pedir "cite 3 artigos científicos sobre o tema" e receber títulos bonitos, autores plausíveis e DOI falsos. Tudo parece real. Nada existe.</div>
+<h4>Como pensar sobre isso</h4>
+<p>Trate a IA como um <b>estagiário muito rápido e muito confiante</b>: ótimo para o primeiro rascunho, perigoso se você não revisar. A responsabilidade pelo resultado final é sempre sua.</p>
+<div class="call"><b>Regra de ouro:</b> a IA propõe, você decide.</div>`,q:["Qual o maior risco de aceitar uma resposta sem checar?",["A resposta pode estar errada e parecer convincente","Gasta bateria","A IA fica ofendida"],0],r:"Lembre de uma vez em que você confiou numa informação sem conferir. O que aconteceu?"},
+{id:"b2",t:"Anatomia de um bom prompt",m:14,b:`
+<p>Um <b>prompt</b> é o pedido que você faz à IA. Prompts fracos geram respostas genéricas; prompts bons geram respostas úteis e personalizadas. A diferença está em seis ingredientes.</p>
+<h4>Os 6 elementos</h4>
+<ol><li><b>Papel:</b> quem a IA deve ser ("atue como tutor de redes de computadores").</li><li><b>Contexto:</b> quem é você e qual é a situação ("sou calouro, tenho 30 min por dia").</li><li><b>Tarefa:</b> o que fazer, de forma específica e com verbo claro.</li><li><b>Formato:</b> como entregar (passo a passo, tabela, analogia, lista de perguntas).</li><li><b>Restrições:</b> limites (linguagem simples, até 200 palavras, sem jargão).</li><li><b>Verificação:</b> como conferir (cite fontes, diga o que não sabe, faça um quiz).</li></ol>
+<div class="call"><b>Fraco:</b> "explica IA".<br><br><b>Forte:</b> "Atue como tutor. Sou calouro de Sistemas de Informação. Explique o que é IA generativa em 5 passos curtos, com 1 analogia do dia a dia, sem jargão. Ao final, diga o que você tem menos certeza e me faça 3 perguntas para testar se entendi."</div>
+<h4>Técnicas extras</h4>
+<ul><li><b>Itere:</b> a primeira resposta raramente é a melhor. Peça ajustes ("mais curto", "com exemplo brasileiro").</li><li><b>Dê exemplos:</b> mostre um modelo do que você espera.</li><li><b>Divida tarefas grandes:</b> peça etapa por etapa.</li><li><b>Peça o raciocínio:</b> "explique por que chegou nessa conclusão".</li></ul>
+<p>Treine agora no <b>Laboratório</b> e compare no <b>Simulador</b>.</p>`,q:["Qual elemento pede à IA para te testar depois?",["Papel","Verificação","Formato"],1],r:"Reescreva um pedido que você já fez à IA usando as 6 partes. Cole aqui o resultado."},
+{id:"b3",t:"Verificar antes de confiar",m:12,b:`
+<p>Saber verificar é a habilidade que separa o uso crítico do uso ingênuo. O método mais simples é a <b>triangulação</b>: confirmar toda informação importante em pelo menos duas fontes independentes.</p>
+<h4>Checklist de verificação</h4>
+<ol><li><b>Fonte:</b> a IA citou fontes? Elas existem? Abra o link.</li><li><b>Data:</b> a informação está atualizada?</li><li><b>Autoria:</b> quem produziu? É especialista ou órgão oficial?</li><li><b>Coerência:</b> bate com o que você já sabe e com outras fontes?</li><li><b>Interesse:</b> há alguém lucrando ou ganhando algo com isso?</li></ol>
+<h4>Boas fontes para conferir</h4>
+<ul><li>Artigos científicos (Google Acadêmico, SciELO, periódicos CAPES).</li><li>Órgãos oficiais (IBGE, CETIC.br, ministérios, Planalto).</li><li>Organizações reconhecidas (UNESCO, IFLA, OMS).</li><li>Livros e manuais da área.</li></ul>
+<h4>Perguntas que ajudam a IA a se autocorrigir</h4>
+<ul><li>"O que pode estar errado nesta resposta?"</li><li>"Quais são os argumentos contrários?"</li><li>"Em que partes você tem menos certeza?"</li></ul>
+<div class="call w"><b>Sinais de alerta:</b> números muito redondos, certezas absolutas, referências sem link, linguagem que apela para emoção e pressa ("compartilhe agora!").</div>
+<p>Na prática, verificar leva 2 a 3 minutos e evita erros que custam horas. Também é a maneira mais eficiente de combater a desinformação em grupos de mensagens.</p>`,q:["O que fazer com uma referência bibliográfica sugerida pela IA?",["Usar direto no trabalho","Confirmar se ela realmente existe","Ignorar sempre qualquer fonte"],1],r:"Que checklist de 3 itens você usaria antes de confiar numa resposta de IA?"}]},
+
+{t:"Módulo 3 · Evoluindo com a IA",l:[
+{id:"c1",t:"IA como tutor, não como atalho",m:12,b:`
+<p>Existe um uso da IA que te faz <b>aprender menos</b> e outro que te faz <b>aprender mais</b>. A diferença é quem faz o esforço mental. Se a IA pensa por você, você não desenvolve a habilidade. Se ela te desafia, o aprendizado acelera.</p>
+<h4>Dois usos, dois resultados</h4>
+<ul><li><b>Uso que atrapalha:</b> "Faça meu trabalho sobre inclusão digital." Você entrega algo que não entende.</li><li><b>Uso que ajuda:</b> "Vou explicar inclusão digital com minhas palavras. Aponte erros e me faça perguntas difíceis." Você consolida o conhecimento.</li></ul>
+<h4>Estratégias de tutoria</h4>
+<ol><li><b>Tente primeiro:</b> resolva sozinho, depois peça feedback.</li><li><b>Peça dicas, não respostas:</b> "me dê uma pista, não a solução".</li><li><b>Ensine a IA:</b> explique o conceito como se ela fosse uma criança e peça correções (técnica de Feynman).</li><li><b>Peça perguntas:</b> "me faça 5 perguntas, da mais fácil à mais difícil".</li><li><b>Varie as explicações:</b> analogia, exemplo, passo a passo, esquema.</li></ol>
+<div class="call"><b>Teste do apagão:</b> se amanhã a IA saísse do ar, você ainda conseguiria explicar o conteúdo? Se a resposta for não, você usou como atalho.</div>
+<h4>Integridade acadêmica</h4>
+<p>Muitas instituições têm regras sobre IA em trabalhos. Quando a tarefa exige autoria própria (como atividades manuscritas), use a IA apenas para estudar e entender, nunca para produzir o texto que será entregue. Declare o uso quando exigido. Agir com honestidade é parte da formação profissional.</p>`,q:["Qual uso favorece o aprendizado real?",["Pedir a resposta pronta","Tentar antes e pedir feedback","Copiar e colar tudo"],1],r:"Em que tarefa você vai trocar 'me dê a resposta' por 'me dê uma dica'?"},
+{id:"c2",t:"Seu plano de estudo com IA",m:14,b:`
+<p>Ferramentas sem rotina geram pouco resultado. Vamos montar um <b>ciclo semanal</b> que combina IA, fontes confiáveis e produção própria.</p>
+<h4>O ciclo de 5 passos</h4>
+<ol><li><b>Segunda · Mapear:</b> peça um mapa do tema e escolha 3 tópicos prioritários.</li><li><b>Terça a quinta · Estudar:</b> leia em fontes confiáveis (artigos, livros) e use a IA só para tirar dúvidas.</li><li><b>Sexta · Testar:</b> peça um quiz sobre o que estudou e anote seus erros.</li><li><b>Sábado · Corrigir:</b> estude de novo os pontos fracos.</li><li><b>Domingo · Produzir:</b> escreva um resumo seu, sem ajuda nenhuma.</li></ol>
+<h4>Exemplo de prompts para cada etapa</h4>
+<ul><li><i>Mapear:</i> "Atue como tutor. Monte um mapa dos principais tópicos de logística reversa para iniciantes."</li><li><i>Testar:</i> "Faça 5 questões de múltipla escolha, uma por vez, e só mostre o gabarito depois que eu responder."</li><li><i>Corrigir:</i> "Explique meu erro na questão 3 usando uma analogia."</li></ul>
+<h4>Hábitos que fazem diferença</h4>
+<ul><li>Estudos curtos e frequentes (25–30 min) vencem maratonas.</li><li>Registre o que aprendeu em um caderno próprio.</li><li>Revise depois de 1 dia, 1 semana e 1 mês (repetição espaçada).</li></ul>
+<div class="call"><b>Privacidade:</b> não cole dados pessoais, senhas ou documentos de outras pessoas nos prompts.</div>`,q:["Qual etapa garante que o conhecimento é seu?",["Resumo escrito sem ajuda","Mapa do tema","Pedir o quiz"],0],r:"Defina: qual tema você vai estudar esta semana e qual será seu 'resumo sem ajuda'?"}]},
+
+{t:"Módulo 4 · Privacidade, dados e LGPD",l:[
+{id:"d1",t:"Seus dados valem ouro",m:12,b:`
+<p>Todo prompt que você escreve é uma informação enviada a uma empresa. Em muitos serviços, essas conversas podem ser armazenadas, revisadas e, dependendo das configurações, usadas para melhorar os modelos. Por isso, <b>privacidade</b> faz parte do uso consciente da IA.</p>
+<h4>O que são dados pessoais?</h4>
+<ul><li><b>Pessoais:</b> nome, CPF, RG, endereço, telefone, e-mail, foto, localização.</li><li><b>Sensíveis:</b> saúde, religião, orientação sexual, biometria, opinião política.</li><li><b>De terceiros:</b> informações de colegas, clientes, pacientes ou familiares.</li></ul>
+<h4>O que nunca colocar em um prompt</h4>
+<ol><li>Senhas, tokens e chaves de acesso.</li><li>Documentos pessoais e números de cartão.</li><li>Dados de clientes ou da empresa onde você trabalha.</li><li>Conversas privadas de outras pessoas, sem autorização.</li><li>Exames, laudos e informações de saúde.</li></ol>
+<div class="call w"><b>Regra prática:</b> antes de enviar, pergunte-se "eu aceitaria ver este texto num mural público?". Se a resposta for não, anonimize ou não envie.</div>
+<h4>Como anonimizar</h4>
+<p>Troque nomes por papéis ("Cliente A", "Funcionária B"), remova números e datas exatas, e generalize locais. Em vez de "João Silva, CPF 000…, tem diabetes", escreva "um funcionário de 40 anos com condição crônica".</p>
+<h4>Outros cuidados</h4>
+<ul><li>Leia as configurações de privacidade e desative o uso das conversas para treinamento, quando possível.</li><li>Cuidado com extensões e aplicativos desconhecidos que prometem "IA grátis".</li><li>Use senhas fortes e autenticação em dois fatores nas contas de IA.</li></ul>`,q:["Qual é a forma mais segura de usar um caso real num prompt?",["Colar o documento completo","Anonimizar nomes, números e detalhes identificáveis","Pedir para a IA guardar segredo"],1],r:"Que tipo de dado seu você já enviou a algum aplicativo sem pensar? O que mudaria a partir de agora?"},
+{id:"d2",t:"LGPD na prática",m:14,b:`
+<p>A <b>Lei Geral de Proteção de Dados Pessoais (LGPD, Lei 13.709/2018)</b> estabelece regras sobre como empresas e órgãos públicos coletam, usam e guardam dados pessoais no Brasil. Ela protege você e também gera deveres para quem trabalha com tecnologia.</p>
+<h4>Princípios principais</h4>
+<ul><li><b>Finalidade:</b> usar dados só para o propósito informado.</li><li><b>Necessidade (minimização):</b> coletar apenas o indispensável.</li><li><b>Transparência:</b> informar de forma clara como os dados são tratados.</li><li><b>Segurança:</b> proteger contra vazamentos e acessos indevidos.</li><li><b>Prevenção e responsabilização:</b> demonstrar que cumpre a lei.</li></ul>
+<h4>Seus direitos como titular</h4>
+<ol><li>Saber se seus dados estão sendo tratados e acessá-los.</li><li>Corrigir dados incorretos.</li><li>Pedir a eliminação ou a anonimização.</li><li>Revogar o consentimento a qualquer momento.</li><li>Pedir revisão de decisões automatizadas.</li></ol>
+<div class="call"><b>Para quem vai trabalhar com TI:</b> você será parte da cadeia de proteção. Ao projetar sistemas, adote <i>privacy by design</i>: pense na proteção de dados desde o início, não como remendo no fim.</div>
+<h4>Conectando com o mundo do trabalho</h4>
+<p>Digitalizar processos e guardar documentos em nuvem aumenta o volume de dados pessoais sob responsabilidade da empresa. Isso exige política de acesso, backup, criptografia, treinamento de equipe e um responsável designado (o encarregado de dados). Usar IA no trabalho sem regras claras pode causar vazamentos e multas.</p>
+<h4>Exposição nas redes e relações humanas</h4>
+<p>Privacidade também é um assunto de convivência: postar fotos de terceiros, repassar prints de conversas ou expor crianças sem cuidado afeta a confiança nas relações. Uso consciente inclui respeitar o outro.</p>`,q:["O princípio da minimização diz que se deve:",["Coletar o máximo de dados possível","Coletar apenas o necessário para a finalidade","Guardar dados para sempre"],1],r:"Se você fosse o responsável por dados numa pequena empresa, quais 3 regras criaria para o uso de IA pelos funcionários?"}]}
+];
+const LES=MODULES.flatMap(m=>m.l),TOTAL=LES.length,KEY="promptlab:v1",MIN=LES.reduce((a,l)=>a+l.m,0);
+let S={done:{},ans:{},notes:{},lab:{},sim:{w:"",s:""},theme:"dark",simUsed:false,col:false,name:"",certDate:""};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const doneN=()=>Object.keys(S.done).length;
+const xp=()=>doneN()*50+Object.keys(S.ans).length*10;
+/* Ícones SVG */
+const P={
+ star:'<path d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10C7.4 11.4 11.4 7.4 12 2z" fill="currentColor" stroke="none"/>',
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+ trail:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+ lab:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+ sim:'<path d="M12 4v16M6 20h12M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/>',
+ prog:'<path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/>',
+ cert:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+ chev:'<path d="M15 18l-6-6 6-6"/>',
+ theme:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+ moon:'<path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/>',
+ flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+ bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'
+};
+const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${P[n]}</svg>`;
+document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=ic(e.dataset.i,e.dataset.i==="star"?20:20));
+$("tg").innerHTML=ic("chev",14);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");setTimeout(()=>e.classList.remove("on"),2400)}
+/* Tema (popover) */
+function theme(){document.documentElement.dataset.theme=S.theme;document.querySelectorAll("#pop button").forEach(b=>b.classList.toggle("on",b.dataset.th===S.theme))}
+$("tbtn").onclick=e=>{e.stopPropagation();$("pop").classList.toggle("on")};
+document.addEventListener("click",e=>{if(!e.target.closest("#pop"))$("pop").classList.remove("on")});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("pop").classList.remove("on")});
+document.querySelectorAll("#pop button").forEach(b=>b.onclick=()=>{S.theme=b.dataset.th;save();theme();$("pop").classList.remove("on")});
+/* Sidebar recolhível */
+function col(){$("app").classList.toggle("col",!!S.col)}
+$("tg").onclick=()=>{S.col=!S.col;save();col()};
+/* Navegação */
+function go(v){document.querySelectorAll(".view").forEach(e=>e.classList.toggle("on",e.id===v));document.querySelectorAll(".nav[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===(v==="lesson"?"trail":v)));if(v==="prog")renderProg();if(v==="trail")renderMods();if(v==="cert")renderCert();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav[data-v]").forEach(b=>b.onclick=()=>go(b.dataset.v));
+function side(){const x=xp();$("xp").textContent=x;$("lvl").textContent=Math.floor(x/100)+1;$("xbar").style.width=(x%100)+"%"}
+function renderMods(){
+ $("mods").innerHTML=MODULES.map(m=>{const d=m.l.filter(l=>S.done[l.id]).length;
+ return `<div class="glass mod"><h3>${m.t}<small>${d}/${m.l.length}</small></h3><div class="bar"><div style="width:${d/m.l.length*100}%"></div></div>${m.l.map(l=>`<div class="les ${S.done[l.id]?"done":""}" onclick="openLesson('${l.id}')"><span class="dot">${S.done[l.id]?"✓":"▶"}</span><div><b>${l.t}</b><br><em>${l.m} min de leitura</em></div></div>`).join("")}</div>`}).join("");side()}
+function openLesson(id){
+ const i=LES.findIndex(l=>l.id===id),l=LES[i],a=S.ans[id];
+ $("lesson").innerHTML=`<div class="glass lesson"><button class="btn g" onclick="go('trail')">← Trilha</button><h2 style="margin-top:18px">${l.t}</h2><small style="color:var(--m)">Aula ${i+1} de ${TOTAL} · ${l.m} min</small>${l.b}
+ <h3 style="margin-top:28px">Mini-quiz</h3><p>${l.q[0]}</p>${l.q[1].map((o,k)=>`<button class="opt ${a!==undefined?(k===l.q[2]?"ok":k===a?"no":""):""}" data-k="${k}">${o}</button>`).join("")}
+ <h3 style="margin-top:28px">Reflexão</h3><p>${l.r}</p><textarea id="note" rows="5" placeholder="Escreva com suas palavras..."></textarea>
+ <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fin">${S.done[id]?"Aula concluída ✓":"Concluir aula (+50 XP)"}</button>${i<TOTAL-1?`<button class="btn g" onclick="openLesson('${LES[i+1].id}')">Próxima →</button>`:""}</div></div>`;
+ $("note").value=S.notes[id]||"";
+ $("note").oninput=e=>{S.notes[id]=e.target.value;save()};
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{if(S.ans[id]!==undefined)return;const k=+b.dataset.k;S.ans[id]=k;save();toast(k===l.q[2]?"Correto! +10 XP":"Quase! Releia o destaque.");openLesson(id)});
+ $("fin").onclick=()=>{if(S.done[id])return;S.done[id]=1;save();side();toast(doneN()>=TOTAL?"Trilha concluída! Seu certificado foi liberado.":"Aula concluída! +50 XP");openLesson(id)};
+ go("lesson")}
+/* Laboratório */
+function lab(){
+ const g=i=>$(i).value.trim(),p=g("f_papel"),c=g("f_ctx"),t=g("f_tar"),f=g("f_for"),r=g("f_res"),v=g("f_ver");
+ S.lab={f_papel:p,f_ctx:c,f_tar:t,f_for:f,f_res:r,f_ver:v};save();
+ const parts=[p&&`Atue como ${p}.`,c&&`Contexto: ${c}.`,t&&`Tarefa: ${t}.`,f&&`Formato: ${f}.`,r&&`Restrições: ${r}.`,v&&`Verificação: ${v}.`].filter(Boolean),n=parts.length;
+ $("out").textContent=parts.join("\n\n")||"Preencha os campos para ver seu prompt ganhar forma…";
+ $("score").textContent=n+"/6";$("sbar").style.width=(n/6*100)+"%";
+ $("tip").textContent=n<3?"Prompts vagos geram respostas genéricas.":n<6?"Bom! Falta pouco para um prompt completo.":"Prompt completo! Agora confira a resposta com fontes."}
+["f_papel","f_ctx","f_tar","f_for","f_res","f_ver"].forEach(i=>{$(i).value=S.lab[i]||"";$(i).addEventListener("input",lab);$(i).addEventListener("change",lab)});
+$("cp").onclick=()=>{navigator.clipboard?.writeText($("out").textContent).then(()=>toast("Prompt copiado!"),()=>toast("Copie manualmente"))};
+/* Simulador */
+const CK=[["Papel",/atue como|aja como|você é|voce é|como (um|uma) /i],["Contexto",/\bsou\b|estou|contexto|meu |minha /i],["Tarefa",s=>s.length>25],["Formato",/formato|passo|tabela|lista|resum|analogia|em \d+ /i],["Restrições",/\bsem |\bnão |no máximo|até \d|linguagem|curto/i],["Verificação",/fonte|quiz|certeza|confira|verifi|teste|pergunta/i]];
+function sim(){
+ [["w","cw","tw"],["s","cs","ts"]].forEach(([k,c,t])=>{
+  const txt=$("s"+k).value;S.sim[k]=txt;
+  const r=CK.map(([n,rx])=>[n,txt.trim()&&(typeof rx==="function"?rx(txt):rx.test(txt))]);
+  $(c).innerHTML=r.map(([n,ok])=>`<li class="${ok?"y":""}"><i></i>${n}</li>`).join("");
+  const n=r.filter(x=>x[1]).length;$(t).textContent=`Qualidade: ${n}/6`});
+ S.simUsed=S.simUsed||($("ss").value.length>40&&$("sw").value.length>3);save()}
+$("sw").value=S.sim.w||"";$("ss").value=S.sim.s||"";
+$("sw").oninput=$("ss").oninput=sim;
+$("ex").onclick=()=>{$("sw").value="explica logística reversa";$("ss").value="Atue como tutor de Sistemas de Informação. Sou calouro e nunca estudei o tema. Explique o que é logística reversa de eletroeletrônicos em 5 passos curtos, com 1 analogia do dia a dia, sem jargão e em até 150 palavras. No final, diga o que você tem menos certeza e me faça 3 perguntas para testar o que entendi.";sim();toast("Exemplo carregado")};
+$("clr").onclick=()=>{$("sw").value=$("ss").value="";sim()};
+/* Progresso */
+const BADGES=[["flag","Primeiro passo",()=>doneN()>=1],["bulb","Pensador crítico",()=>Object.keys(S.ans).length>=5],["lab","Prompt Mestre",()=>Object.values(S.lab||{}).filter(Boolean).length>=6],["sim","Comparador",()=>!!S.simUsed],["lock","Guardião da privacidade",()=>S.done.d1&&S.done.d2],["bolt","Metade da jornada",()=>doneN()>=Math.ceil(TOTAL/2)],["trail","Trilha completa",()=>doneN()>=TOTAL],["cert","Certificado emitido",()=>!!S.certDate]];
+function renderProg(){
+ const d=doneN(),p=Math.round(d/TOTAL*100);
+ $("ring").style.strokeDashoffset=327-327*p/100;$("pct").textContent=p+"%";$("cnt").textContent=`${d} de ${TOTAL} aulas`;
+ $("sum").innerHTML=`${xp()} XP<br>${Object.values(S.notes).filter(Boolean).length} reflexões escritas<br>${Object.keys(S.ans).length} quizzes respondidos`;
+ $("badges").innerHTML=BADGES.map(b=>`<div class="glass badge ${b[2]()?"on":""}"><i>${ic(b[0],34)}</i><b>${b[1]}</b></div>`).join("");side()}
+$("exp").onclick=()=>{
+ const rows=LES.filter(l=>(S.notes[l.id]||"").trim()).map(l=>`## ${l.t}\nPergunta: ${l.r}\n\n${S.notes[l.id].trim()}\n`);
+ if(!rows.length)return toast("Escreva alguma reflexão primeiro");
+ const txt=`PROMPTLAB, Minhas reflexões\nExportado em ${new Date().toLocaleDateString("pt-BR")}\n\n`+rows.join("\n----------\n\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain;charset=utf-8"}));a.download="promptlab-reflexoes.txt";document.body.appendChild(a);a.click();a.remove();toast("Arquivo gerado!")};
+$("rst").onclick=()=>{if(confirm("Apagar todo o progresso?")){const th=S.theme,cl=S.col;S={done:{},ans:{},notes:{},lab:{},sim:{w:"",s:""},theme:th,simUsed:false,col:cl,name:"",certDate:""};save();location.reload()}};
+/* Certificado */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function wrap(c,t,x,y,mw,lh){let l="";for(const k of t.split(" ")){const s=l?l+" "+k:k;if(c.measureText(s).width>mw&&l){c.fillText(l,x,y);l=k;y+=lh}else l=s}c.fillText(l,x,y);return y}
+function vcode(n,iso){let h=7;for(const ch of (n.toLowerCase()+"promptlab"))h=(h*31+ch.charCodeAt(0))>>>0;return "PL-"+h.toString(36).toUpperCase().padStart(7,"0").slice(0,7)+"-"+iso.slice(0,4)}
+const FS="Inter, system-ui, sans-serif",FG="Georgia, 'Times New Roman', serif";
+function drawCert(){
+ const cv=$("cv"),c=cv.getContext("2d"),W=1600,H=1130,typed=(S.name||"").trim(),name=typed||"Nome do participante",complete=doneN()>=TOTAL;
+ const iso=S.certDate||new Date().toISOString().slice(0,10);
+ const dstr=new Date(iso+"T12:00:00").toLocaleDateString("pt-BR",{day:"numeric",month:"long",year:"numeric"});
+ c.clearRect(0,0,W,H);c.fillStyle="#0a0a1a";c.fillRect(0,0,W,H);
+ [[200,150,750,"124,92,255",.6],[1450,1000,700,"34,211,238",.5],[900,560,520,"255,92,168",.2]].forEach(([x,y,r,col,a])=>{const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${col},${a})`);g.addColorStop(1,`rgba(${col},0)`);c.fillStyle=g;c.fillRect(0,0,W,H)});
+ rr(c,60,60,W-120,H-120,44);c.fillStyle="rgba(255,255,255,.07)";c.fill();c.strokeStyle="rgba(255,255,255,.22)";c.lineWidth=2;c.stroke();
+ rr(c,92,92,W-184,H-184,30);c.strokeStyle="rgba(255,255,255,.1)";c.stroke();
+ /* logo */
+ const lg=c.createLinearGradient(0,0,56,56);lg.addColorStop(0,"#7c5cff");lg.addColorStop(1,"#22d3ee");
+ c.save();c.translate(W/2-118,140);rr(c,0,0,56,56,16);c.fillStyle=lg;c.fill();
+ const cx=28,cy=28,r=16;c.beginPath();c.moveTo(cx,cy-r);c.quadraticCurveTo(cx,cy,cx+r,cy);c.quadraticCurveTo(cx,cy,cx,cy+r);c.quadraticCurveTo(cx,cy,cx-r,cy);c.quadraticCurveTo(cx,cy,cx,cy-r);c.fillStyle="#fff";c.fill();c.restore();
+ c.textAlign="left";c.fillStyle="#f1f1ff";c.font=`800 44px ${FS}`;c.fillText("PromptLab",W/2-48,182);
+ c.textAlign="center";
+ c.fillStyle="#22d3ee";c.font=`700 28px ${FS}`;if("letterSpacing" in c)c.letterSpacing="10px";c.fillText("CERTIFICADO DE CONCLUSÃO",W/2,300);if("letterSpacing" in c)c.letterSpacing="0px";
+ c.fillStyle="rgba(241,241,255,.72)";c.font=`400 34px ${FS}`;c.fillText("Certificamos que",W/2,400);
+ let fs=112;c.font=`italic 700 ${fs}px ${FG}`;while(c.measureText(name).width>1200&&fs>40){fs-=4;c.font=`italic 700 ${fs}px ${FG}`}
+ const nw=c.measureText(name).width,ng=c.createLinearGradient(W/2-nw/2,0,W/2+nw/2,0);ng.addColorStop(0,"#9d85ff");ng.addColorStop(.5,"#22d3ee");ng.addColorStop(1,"#ff5ca8");
+ c.fillStyle=typed?ng:"rgba(241,241,255,.3)";c.fillText(name,W/2,535);
+ c.strokeStyle="rgba(255,255,255,.3)";c.lineWidth=2;c.beginPath();c.moveTo(W/2-520,580);c.lineTo(W/2+520,580);c.stroke();
+ c.fillStyle="rgba(241,241,255,.88)";c.font=`400 31px ${FS}`;
+ const hrs=(MIN/60).toFixed(1).replace(".",",");
+ wrap(c,`concluiu com êxito o curso “Inclusão Digital e Inteligência Artificial: uso crítico, ético e consciente da IA”, cumprindo ${MODULES.length} módulos e ${TOTAL} aulas, com carga horária estimada de ${hrs} horas (${MIN} minutos).`,W/2,665,1080,50);
+ /* rodapé */
+ c.fillStyle="#f1f1ff";c.font=`600 30px ${FS}`;c.fillText(dstr,360,925);
+ c.font=`600 28px ui-monospace, Menlo, Consolas, monospace`;c.fillText(vcode(name,iso),1240,925);
+ c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=2;[[360],[1240]].forEach(([x])=>{c.beginPath();c.moveTo(x-170,945);c.lineTo(x+170,945);c.stroke()});
+ c.fillStyle="rgba(241,241,255,.6)";c.font=`400 22px ${FS}`;c.fillText("Data de emissão",360,980);c.fillText("Código de validação",1240,980);
+ /* selo */
+ const sx=W/2,sy=890,sg=c.createLinearGradient(sx-72,sy-72,sx+72,sy+72);sg.addColorStop(0,"#7c5cff");sg.addColorStop(1,"#22d3ee");
+ c.beginPath();c.arc(sx,sy,74,0,7);c.fillStyle=sg;c.fill();c.beginPath();c.arc(sx,sy,62,0,7);c.fillStyle="rgba(10,10,26,.88)";c.fill();
+ c.strokeStyle="#fff";c.lineWidth=9;c.lineCap="round";c.lineJoin="round";c.beginPath();c.moveTo(sx-26,sy+2);c.lineTo(sx-8,sy+20);c.lineTo(sx+28,sy-20);c.stroke();
+ c.fillStyle="rgba(241,241,255,.45)";c.font=`400 22px ${FS}`;c.fillText("PromptLab · Inclusão digital e uso crítico de IA",W/2,1030);
+ if(!complete){c.save();c.translate(W/2,H/2);c.rotate(-.38);c.fillStyle="rgba(255,255,255,.08)";c.font=`800 230px ${FS}`;c.fillText("PRÉVIA",0,80);c.restore()}
+}
+function renderCert(){
+ const complete=doneN()>=TOTAL;
+ $("cname").value=S.name||"";
+ $("cmsg").textContent=complete?"Parabéns, você concluiu todas as aulas. Informe seu nome para emitir o certificado.":`Conclua todas as aulas para liberar a emissão (${doneN()} de ${TOTAL}). Enquanto isso, você pode pré-visualizar o certificado com o seu nome.`;
+ certState();drawCert()}
+function certState(){const ok=doneN()>=TOTAL&&(S.name||"").trim().length>2;$("cdl").disabled=$("cpr").disabled=!ok;if(ok&&!S.certDate){S.certDate=new Date().toISOString().slice(0,10);save()}}
+$("cname").oninput=e=>{S.name=e.target.value;save();certState();drawCert()};
+$("cdl").onclick=()=>{drawCert();$("cv").toBlob(b=>{const a=document.createElement("a"),slug=S.name.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");a.href=URL.createObjectURL(b);a.download=`certificado-promptlab-${slug}.png`;document.body.appendChild(a);a.click();a.remove();toast("Certificado baixado!")})};
+$("cpr").onclick=()=>{drawCert();window.print()};
+/* Início */
+document.querySelectorAll(".cnt").forEach(e=>{const n=+e.dataset.n,s=e.dataset.s;let k=0;const iv=setInterval(()=>{k+=n/50;if(k>=n){k=n;clearInterval(iv)}e.textContent=(n%1?k.toFixed(1):Math.round(k))+s},25)});
+theme();col();renderMods();lab();sim();side();
+</script>
+</body>
+</html>
